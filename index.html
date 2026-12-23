@@ -217,21 +217,21 @@ bedl:[['hall',20,-9]],bedr:[['hall',-20,-9]],bath2:[['hall',-144,-12]]};
 let id='',night=false,detail=false,yaw=0,pitch=0,fov=83,mag=1,dx=0,dy=0,token=0,current='',textureReady=false;
 let can=$('pano'),gl=can.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true}),u={},ctx,pix,iw,ih;
 function prep(){
- function shader(kind,src){const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
- let pg=gl.createProgram();gl.attachShader(pg,shader(gl.VERTEX_SHADER,'attribute vec2 a; varying vec2 uv;void main(){uv=a;gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pg,shader(gl.FRAGMENT_SHADER,`precision highp float; varying vec2 uv; uniform sampler2D tex,hiTex; uniform vec4 region; uniform vec2 angle,scale,delta; uniform float rise;
- vec4 sampleRay(vec2 coords){
- vec2 a=coords*scale; a.y+=rise; float y=cos(angle.y)-a.y*sin(angle.y),z=sin(angle.y)+a.y*cos(angle.y);
- float lon=angle.x+atan(a.x,y);
- vec2 p=vec2(fract(.5+lon*.15915494309),.5-atan(z,length(vec2(a.x,y)))*.31830988618);
- vec4 normal=texture2D(tex,p);
- if(region.z<1.)return normal;
- vec2 v=p*vec2(4096.,2048.)-region.xy;
- v.x=mod(v.x+2048.,4096.)-2048.;
- vec2 edge=region.zw*.5-abs(v);
- float dist=min(edge.x,edge.y);
- if(dist<=2.)return normal;
- vec4 finer=texture2D(hiTex,v/region.zw+.5);
- return mix(normal,finer,smoothstep(2.,38.,dist));}
+function shader(kind,src){const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+let pg=gl.createProgram();gl.attachShader(pg,shader(gl.VERTEX_SHADER,'attribute vec2 a; varying vec2 uv;void main(){uv=a;gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pg,shader(gl.FRAGMENT_SHADER,`precision highp float; varying vec2 uv; uniform sampler2D tex,hiTex; uniform vec4 region; uniform vec2 angle,scale,delta; uniform float rise;
+vec4 sampleRay(vec2 coords){
+vec2 a=coords*scale; a.y+=rise; float y=cos(angle.y)-a.y*sin(angle.y),z=sin(angle.y)+a.y*cos(angle.y);
+float lon=angle.x+atan(a.x,y);
+vec2 p=vec2(fract(.5+lon*.15915494309),.5-atan(z,length(vec2(a.x,y)))*.31830988618);
+vec4 normal=texture2D(tex,p);
+if(region.z<1.)return normal;
+vec2 v=p*vec2(4096.,2048.)-region.xy;
+v.x=mod(v.x+2048.,4096.)-2048.;
+vec2 edge=region.zw*.5-abs(v);
+float dist=min(edge.x,edge.y);
+if(dist<=2.)return normal;
+vec4 finer=texture2D(hiTex,v/region.zw+.5);
+return mix(normal,finer,smoothstep(2.,38.,dist));}
  void main(){
  if(delta.x==0.){gl_FragColor=sampleRay(uv);return;}
  vec2 j=vec2(delta.x,-delta.y);
@@ -486,7 +486,7 @@ function go(k,keepTime=true,showDetail=false){
 }
 function move(d){
  if(detail){let a=keys.filter(spherical);let k=a[(a.indexOf(id)+d+a.length)%a.length];go(k,true,true);return}
- let a=keys.filter(k=>!spherical(k));go(a[(a.indexOf(id)+d+a.length)%a.length])
+ let a=keys.filter(k=>!spherical(k)),k=a[(a.indexOf(id)+d+a.length)%a.length];go(k)
 }
 function changeTime(m){night=m;if(!pano())go(evening[id]?id:'hero2');else{try{history.replaceState(null,'','#'+id+(night?'-pm':''))}catch(e){}loadView()}}
 $('day').onclick=()=>changeTime(false);$('night').onclick=()=>changeTime(true);
@@ -531,5 +531,5 @@ window.addEventListener('keydown',e=>{if($('modal').open)return;let k=e.key;if(k
  if(pano()&&(k==='ArrowUp'||k==='ArrowDown')){pitch=clamp(pitch+(k==='ArrowUp'?6:-6),-83,83);request()}
  if(k==='Home')go('hero2',false)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)request()});
-window.onresize=request;window.onhashchange=()=>go(location.hash.slice(1),false);go(location.hash.slice(1)||'liv',false);
+window.onresize=request;window.onhashchange=()=>go(location.hash.slice(1)||'hero2',false);window.onhashchange();
 </script></body></html>
